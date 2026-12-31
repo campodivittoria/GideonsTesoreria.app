@@ -3,6 +3,12 @@
 Il numero di versione è visibile nella pagina di accesso e in fondo al menu.
 Ogni modifica fa salire la versione di un decimo (1.1, 1.2 … 1.9, poi 2.0).
 
+## 5.0 – 31/12/2026
+- La pagina resta ferma: non si sposta più a destra e a sinistra sul telefono. Le caselle hanno testo di almeno
+  16 px, così Safari su iPhone non ingrandisce la pagina quando le si tocca.
+- Margini più ampi ai bordi (anche per i bordi arrotondati dell'iPhone): menu, icone e riquadri non stanno più al limite.
+- Legenda del Riepilogo a colonne fisse: le percentuali non escono più dallo schermo.
+
 ## 4.9 – 31/12/2026
 - Chiusura Cassa: tolta la freccia nell'intestazione (restano quelle su ogni riga); la casella "Questo bonifico
   chiude l'anno fiscale" parte non spuntata; tabelle più strette (anche le Chiusure precedenti), la pagina non esce più dallo schermo del telefono.
