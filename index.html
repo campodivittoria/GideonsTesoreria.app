@@ -135,6 +135,10 @@
   input[readonly].ri { background:#eef3fa; font-weight:600; }
   nav .cnt { margin-left:auto; background:#d9a420; color:#1d2733; border-radius:10px; padding:1px 8px; font-size:.78rem; font-weight:700; }
   #quoteAlert { margin:0 0 16px; }
+  .arrowcol { width:36px; text-align:center; padding-left:2px; padding-right:2px; }
+  button.arrow { width:32px; height:32px; border-radius:50%; border:1px solid var(--brand); background:#eef3fa; color:var(--brand); font-size:1.05rem; font-weight:700; cursor:pointer; line-height:1; padding:0; }
+  button.arrow:hover { background:var(--brand); color:#fff; } button.arrow:disabled { opacity:.3; cursor:default; background:#fff; color:var(--muted); border-color:var(--line); }
+  .cltab td, .cltab th { padding-left:4px; padding-right:4px; } .cltab input { min-width:0; }
   #login { max-width:360px; margin:12vh auto; }
   #updBar { position:fixed; left:12px; right:12px; bottom:12px; z-index:30; background:var(--ok); color:#fff; padding:12px 14px; border-radius:10px; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 4px 14px rgba(0,0,0,.25); font-size:.95rem; }
   #toast { position:fixed; left:50%; bottom:70px; transform:translateX(-50%) translateY(20px); background:#1d2733; color:#fff; padding:10px 16px; border-radius:8px; font-size:.9rem; opacity:0; pointer-events:none; transition:all .25s; z-index:40; max-width:90vw; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.25); }
@@ -176,7 +180,7 @@
     <button data-v="bilancio"><svg viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg>Bilancio Storico</button>
     <button data-v="nota"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Storico Registrazioni</button>
     <button data-v="membri"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.8 3.5 6"/></svg>Membri e quote</button>
-    <button data-v="chiusura"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Chiusura Cassa Annua</button>
+    <button data-v="chiusura"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Chiusura Cassa</button>
     <button data-v="impost" class="hidden"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Impostazioni</button>
     <div class="spacer"></div>
     <div class="user" id="who"></div>
@@ -192,7 +196,7 @@
 
 <script>
 // NOTA: app interamente lato browser; i dati sono salvati in localStorage di questo dispositivo.
-const VERSION = '4.6'; // aggiornare a ogni modifica (vedi VERSIONI.md)
+const VERSION = '4.7'; // aggiornare a ogni modifica (vedi VERSIONI.md)
 document.querySelectorAll('.version').forEach(el => el.textContent = 'Versione ' + VERSION);
 
 /* Controllo aggiornamenti: rilegge index.html dal server (aggiornando la copia in cache)
@@ -558,7 +562,7 @@ $('#logout').onclick = doLogout;
 $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { go(b.dataset.v); closeMenu(); } });
 
 /* ---------- menu a tendina ---------- */
-const TITLES = { home: 'Riepilogo', rendiconto: 'Rendiconto del Campo', bilancio: 'Bilancio Storico', nota: 'Storico Registrazioni', membri: 'Membri e quote', chiusura: 'Chiusura Cassa Annua', impost: 'Impostazioni' };
+const TITLES = { home: 'Riepilogo', rendiconto: 'Rendiconto del Campo', bilancio: 'Bilancio Storico', nota: 'Storico Registrazioni', membri: 'Membri e quote', chiusura: 'Chiusura Cassa', impost: 'Impostazioni' };
 function openMenu() { document.body.classList.add('menu-open'); $('#menuBtn').setAttribute('aria-expanded', 'true'); }
 function closeMenu() { document.body.classList.remove('menu-open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); }
 $('#menuBtn').onclick = () => document.body.classList.contains('menu-open') ? closeMenu() : openMenu();
@@ -715,7 +719,8 @@ function formRegistrazione(existing) {
     const t = a.dataset.add, inp = $('#new' + t), name = parseMemberName(inp.value).name;
     if (!name) return inp.focus();
     const dup = [...db.members, ...pending].find(m => m.type === t && m.name.toLowerCase() === name.toLowerCase());
-    if (dup) sel[t].add(dup.id); else { const m = { id: db.seq++, name, type: t }; pending.push(m); sel[t].add(m.id); }
+    if (dup && dup.inactive) { db.members = db.members.map(x => x.id === dup.id ? { ...x, inactive: undefined, removedAt: undefined, history: [...(x.history || []), { action: 'reinserito', date: today(), by: session.name }] } : x); sel[t].add(dup.id); }
+    else if (dup) sel[t].add(dup.id); else { const m = { id: db.seq++, name, type: t }; pending.push(m); sel[t].add(m.id); }
     inp.value = ''; drawChips(t); refresh();
   });
   ['G', 'A'].forEach(t => $('#new' + t).addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $(`[data-add="${t}"]`).click(); } }));
@@ -761,9 +766,9 @@ function formChiusura(existing) {
         <div><label>Istituto di credito</label><input id="ceb" value="${esc(existing.bank)}" required></div>
         <div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:.95rem;cursor:pointer"><input type="checkbox" id="cey"${existing.closesYear !== false ? ' checked' : ''} style="width:18px;height:18px;margin:0">Questo bonifico chiude l’anno fiscale (chiusura annua)</label></div>
       </div>
-      <table style="margin-top:14px"><thead><tr><th>Conto</th><th class="num">Tolto (€)</th><th class="num">Disponibile</th></tr></thead><tbody>
-      ${FUNDS.map((a, i) => `<tr><td>${esc(a)}</td><td><input type="number" class="ce" data-i="${i}" min="0" step="0.01" value="${existing.items[a] ?? ''}" placeholder="0,00" inputmode="decimal" style="text-align:right;width:110px"></td><td class="num muted">${n2(b[a])}</td></tr>`).join('')}
-      </tbody><tfoot><tr><td>Totale</td><td class="num" id="cet"></td><td></td></tr></tfoot></table>
+      <table style="margin-top:14px"><thead><tr><th>Conto</th><th class="num">Tolto (€)</th><th></th><th class="num">Disponibile</th></tr></thead><tbody>
+      ${FUNDS.map((a, i) => `<tr><td>${esc(a)}</td><td><input type="number" class="ce" data-i="${i}" min="0" step="0.01" value="${existing.items[a] ?? ''}" placeholder="0,00" inputmode="decimal" style="text-align:right;width:110px"></td><td class="arrowcol"><button type="button" class="arrow" data-cecopy="${i}" ${b[a] > 0 ? '' : 'disabled'} aria-label="Riporta ${n2(b[a])}">←</button></td><td class="num muted">${n2(b[a])}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td>Totale</td><td class="num" id="cet"></td><td></td><td></td></tr></tfoot></table>
       <div id="cemsg" class="msg err"></div>
       <div class="actions"><button type="button" class="small danger" id="ceDelete" style="margin-right:auto">Elimina</button><button type="button" class="small" id="ceCancel">Annulla</button><button class="primary">Salva</button></div>
     </form>`, { close: false });
@@ -771,6 +776,7 @@ function formChiusura(existing) {
   const read = () => { const items = {}; inputs.forEach(i => { const v = round(parseFloat(i.value)); if (v > 0) items[FUNDS[+i.dataset.i]] = v; }); return items; };
   const refresh = () => $('#cet').textContent = eur(sum(Object.values(read())));
   inputs.forEach(i => i.oninput = refresh); refresh();
+  document.querySelectorAll('[data-cecopy]').forEach(btn => btn.onclick = () => { const i = +btn.dataset.cecopy; inputs[i].value = b[FUNDS[i]] > 0 ? b[FUNDS[i]] : ''; refresh(); });
   $('#ceCancel').onclick = closeModal;
   $('#ceDelete').onclick = () => {
     if (!confirm(`Eliminare la chiusura cassa del ${fdate(existing.date)}? Gli importi torneranno in cassa.`)) return;
@@ -952,20 +958,31 @@ function updateMembriBadge() {
 /* ---------- 4b. Membri e quote annue ---------- */
 function vMembri() {
   const admin = session.role === 'admin', f = fyOfDate(today()), paid = paidInFY(today());
+  // cambia un membro e annota il passaggio nel suo storico (tolto / reinserito)
+  const setMember = (id, patch, entry) => db.members = db.members.map(x => x.id === id ? { ...x, ...patch, history: [...(x.history || []), { ...entry, by: session.name }] } : x);
   const block = t => {
-    const list = db.members.filter(m => m.type === t).sort((x, y) => (!!x.inactive - !!y.inactive) || x.name.localeCompare(y.name, 'it'));
-    const act = list.filter(m => !m.inactive), np = act.filter(m => paid.has(m.id)).length;
+    const act = db.members.filter(m => m.type === t && !m.inactive).sort((x, y) => x.name.localeCompare(y.name, 'it')), list = act;
+    const np = act.filter(m => paid.has(m.id)).length;
     return `<div class="card">
       <h2>${TYPE_LABEL[t]} <span class="muted" style="font-size:.9rem;font-weight:400">· quota ${eur(db.quote[t])}</span></h2>
-      <p class="muted">${act.length} attiv${t === 'G' ? 'i' : 'e'} · hanno pagato la quota ${f.label}: <b>${np}</b> su ${act.length} (${eur(np * db.quote[t])})</p>
-      ${list.length ? `<table><tbody>${list.map(m => `<tr${m.inactive ? ' class="muted"' : ''}><td>${esc(m.name)}${m.inactive ? ' <small>(non attivo)</small>' : ''}${spouseOf(m) ? `<br><small class="muted">♥ ${esc(spouseOf(m).name)}</small>` : ''}</td>
-        <td class="num">${paid.has(m.id) ? '<span class="badge">✓ pagato</span>' : m.inactive ? '' : '<span class="muted">da pagare</span>'}</td>
-        ${admin ? `<td class="num"><button class="small" data-edm="${m.id}">✎</button></td>` : ''}</tr>`).join('')}</tbody></table>` : '<p class="muted">Nessuno in elenco.</p>'}
+      <p class="muted">${act.length} attiv${t === 'G' ? (act.length === 1 ? 'o' : 'i') : (act.length === 1 ? 'a' : 'e')} · hanno pagato la quota ${f.label}: <b>${np}</b> su ${act.length} (${eur(np * db.quote[t])})</p>
+      ${list.length ? `<table><tbody>${list.map(m => `<tr><td>${esc(m.name)}${spouseOf(m) ? `<br><small class="muted">♥ ${esc(spouseOf(m).name)}</small>` : ''}</td>
+        <td class="num">${paid.has(m.id) ? '<span class="badge">✓ pagato</span>' : '<span class="muted">da pagare</span>'}</td>
+        <td class="num" style="white-space:nowrap"><button class="small" data-rm="${m.id}" title="Togli dall’elenco">Togli</button>${admin ? ` <button class="small" data-edm="${m.id}" title="Modifica">✎</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nessuno in elenco.</p>'}
       <div class="addm" style="margin-top:12px"><input id="mn${t}" placeholder="Nome e cognome" maxlength="60"><button class="small" data-madd="${t}">＋ Aggiungi ${TYPE_ONE[t].toLowerCase()}</button></div>
       <div class="msg err" id="mm${t}"></div>
     </div>`;
   };
-  $('#view').innerHTML = `${quoteAlert().replace(/<p style="margin:8px 0 0"><button class="small" id="toMembri">.*?<\/p>/s, '')}${block('G')}${block('A')}
+  // storico: membri tolti (non rinnovano), con data e motivo, e i loro passaggi
+  const removed = db.members.filter(m => m.inactive).sort((x, y) => (y.removedAt || '').localeCompare(x.removedAt || '') || x.name.localeCompare(y.name, 'it'));
+  const histLine = h => `${fdate(h.date)} · ${h.action === 'tolto' ? 'tolto' : 'reinserito'}${h.note ? ` – ${esc(h.note)}` : ''}${h.by ? ` <span class="muted">(${esc(h.by)})</span>` : ''}`;
+  const storico = `<div class="card"><h2>Storico membri tolti</h2>
+    <p class="muted">Chi non rinnova viene tolto dall’elenco ma resta qui, con le quote pagate negli anni passati. Con “Reinserisci” torna tra i membri attivi.</p>
+    ${removed.length ? `<table><tbody>${removed.map(m => `<tr><td>${esc(m.name)} <small class="muted">· ${TYPE_ONE[m.type]}</small>
+        <br><small class="muted">${(m.history || []).slice(-3).map(histLine).join('<br>') || (m.removedAt ? `tolto il ${fdate(m.removedAt)}` : 'tolto')}</small></td>
+        <td class="num"><button class="small" data-back="${m.id}">↩ Reinserisci</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nessun membro tolto.</p>'}
+  </div>`;
+  $('#view').innerHTML = `${quoteAlert().replace(/<p style="margin:8px 0 0"><button class="small" id="toMembri">.*?<\/p>/s, '')}${block('G')}${block('A')}${storico}
     <div class="card"><h2>Importa elenco</h2>
       <p class="muted">Copia da Excel la colonna con i nomi (es. “Mr Mario Rossi”, “Mrs Anna Bianchi Rossi”) e incollala qui, uno per riga. “Mr” diventa Gedeone, “Mrs” Ausiliaria; i titoli vengono tolti e chi è già in elenco viene saltato.</p>
       <textarea id="imp" rows="6" placeholder="Mr Mario Rossi&#10;Mrs Anna Bianchi Rossi"></textarea>
@@ -977,17 +994,41 @@ function vMembri() {
   $('#view').querySelectorAll('[data-madd]').forEach(b => b.onclick = () => {
     const t = b.dataset.madd, name = parseMemberName($('#mn' + t).value).name;
     if (!name) return $('#mn' + t).focus();
-    if (db.members.some(m => m.type === t && m.name.toLowerCase() === name.toLowerCase())) return $('#mm' + t).textContent = `${name} è già in elenco.`;
+    const ex = db.members.find(m => m.type === t && m.name.toLowerCase() === name.toLowerCase());
+    if (ex && ex.inactive) { if (confirm(`${ex.name} è nello storico dei membri tolti. Reinserirlo?`)) { setMember(ex.id, { inactive: undefined, removedAt: undefined }, { action: 'reinserito', date: today() }); save(); vMembri(); } return; }
+    if (ex) return $('#mm' + t).textContent = `${name} è già in elenco.`;
     db.members.push({ id: db.seq++, name, type: t }); save(); vMembri();
   });
   ['G', 'A'].forEach(t => $('#mn' + t).addEventListener('keydown', ev => { if (ev.key === 'Enter') $(`[data-madd="${t}"]`).click(); }));
+  $('#view').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+    const m = db.members.find(x => x.id === +b.dataset.rm), sp = spouseOf(m);
+    modal(`<h2>Togli ${esc(m.name)}</h2>
+      <p class="muted">${TYPE_ONE[m.type]} che non rinnova. Non compare più nelle registrazioni né tra chi deve pagare; resta nello <b>Storico membri tolti</b> e le quote già pagate restano registrate.</p>
+      <div class="grid"><div><label>Data</label><input type="date" id="rmd" value="${today()}"></div>
+        <div><label>Motivo <span class="muted">(facoltativo)</span></label><input id="rmn" maxlength="120" placeholder="es. non rinnova, trasferito"></div></div>
+      ${sp && !sp.inactive ? `<label style="display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--ink)"><input type="checkbox" id="rmsp" style="width:18px;height:18px;margin:0">Togli anche ${m.type === 'G' ? 'la moglie' : 'il marito'}, ${esc(sp.name)}</label>` : ''}
+      <div class="actions"><button type="button" class="small" id="rmno">Annulla</button><button class="primary" id="rmok">Togli</button></div>`, { close: false });
+    $('#rmno').onclick = closeModal;
+    $('#rmok').onclick = () => {
+      const date = $('#rmd').value || today(), note = $('#rmn').value.trim(), entry = { action: 'tolto', date, note };
+      setMember(m.id, { inactive: true, removedAt: date }, entry);
+      if (sp && $('#rmsp') && $('#rmsp').checked) setMember(sp.id, { inactive: true, removedAt: date }, entry);
+      save(); closeModal(); vMembri();
+    };
+  });
+  $('#view').querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
+    const m = db.members.find(x => x.id === +b.dataset.back);
+    if (!confirm(`Reinserire ${m.name} tra i membri attivi?`)) return;
+    setMember(m.id, { inactive: undefined, removedAt: undefined }, { action: 'reinserito', date: today() });
+    save(); vMembri();
+  });
   $('#impbtn').onclick = () => {
     const added = { G: 0, A: 0 }, skipped = [], noType = [];
     for (const line of $('#imp').value.split(/\r?\n/)) {
       const { name, type } = parseMemberName(line);
       if (!name || /^(member|membro|nome)$/i.test(name)) continue;
       if (!type) { noType.push(name); continue; }
-      if (db.members.some(m => m.type === type && m.name.toLowerCase() === name.toLowerCase())) { skipped.push(name); continue; }
+      if (db.members.some(m => m.type === type && m.name.toLowerCase() === name.toLowerCase())) { skipped.push(name); continue; } // già in elenco o nello storico
       db.members.push({ id: db.seq++, name, type }); added[type]++;
     }
     if (added.G + added.A) save();
@@ -1011,7 +1052,6 @@ function vMembri() {
       <select id="ems"><option value="auto"${m.spouseId === undefined ? ' selected' : ''}>Automatico dal cognome${m.spouseId === undefined && spouseOf(m) ? ` (${esc(spouseOf(m).name)})` : ''}</option>
         <option value="0"${m.spouseId === 0 ? ' selected' : ''}>Nessuno</option>
         ${db.members.filter(x => x.type !== m.type).sort((x, y) => x.name.localeCompare(y.name, 'it')).map(x => `<option value="${x.id}"${m.spouseId === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
-      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--ink)"><input type="checkbox" id="emi" ${m.inactive ? 'checked' : ''} style="width:18px;height:18px;margin:0">Non più attivo (non compare nelle registrazioni)</label>
       <div class="msg err" id="emmsg"></div>
       <div class="actions">${usedIn ? '' : '<button class="small danger" id="emdel" style="margin-right:auto">Elimina</button>'}<button class="primary" id="emsave">Salva</button></div>`);
     $('#emsave').onclick = () => {
@@ -1020,7 +1060,7 @@ function vMembri() {
       const sv = $('#ems').value, oldSp = m.spouseId ? m.spouseId : null;
       const spouseId = sv === 'auto' ? undefined : +sv;
       db.members = db.members.map(x => {
-        if (x.id === m.id) return { ...x, name, spouseId, inactive: $('#emi').checked ? true : undefined };
+        if (x.id === m.id) return { ...x, name, spouseId };
         if (spouseId && x.id === spouseId) return { ...x, spouseId: m.id };              // collegamento reciproco
         if (oldSp && x.id === oldSp && spouseId !== oldSp) return { ...x, spouseId: undefined }; // il vecchio coniuge torna libero
         if (spouseId && x.spouseId === spouseId) return { ...x, spouseId: undefined };    // chi era legato al nuovo coniuge viene sciolto
@@ -1091,7 +1131,7 @@ function renderImpostazioni(u) {
 /* ---------- 4. Chiusura cassa annua ---------- */
 function vChiusura() {
   const { b } = balances();
-  $('#view').innerHTML = `<div class="card"><h2>Chiusura Cassa Annua</h2>
+  $('#view').innerHTML = `<div class="card"><h2>Chiusura Cassa</h2>
     <form id="cf">
       <div class="grid">
         <div><label>Data del bonifico</label><input type="date" id="cd" value="${today()}" required></div>
@@ -1099,14 +1139,16 @@ function vChiusura() {
         <div><label>Istituto di credito</label><input id="cb" required></div>
         <div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:.95rem;cursor:pointer"><input type="checkbox" id="cy" checked style="width:18px;height:18px;margin:0">Questo bonifico chiude l’anno fiscale (chiusura annua)</label></div>
       </div>
-      <table style="margin-top:16px"><thead><tr><th>Conto</th><th class="num">Somma da togliere (€)</th><th class="num">In cassa</th></tr></thead><tbody>
+      <p class="muted" style="margin:14px 0 0">Tocca la freccia <b>←</b> per riportare nella casella l’importo che c’è in cassa; quella in alto li riporta tutti.</p>
+      <table class="cltab" style="margin-top:8px"><thead><tr><th>Conto</th><th class="num">Somma da togliere (€)</th><th class="arrowcol"><button type="button" class="arrow" id="copyAll" title="Riporta tutti gli importi in cassa" aria-label="Riporta tutti gli importi in cassa">←</button></th><th class="num">In cassa</th></tr></thead><tbody>
       ${FUNDS.map((a, i) => `<tr><td>${esc(a)}</td>
         <td><input type="number" class="w" data-i="${i}" min="0" step="0.01" max="${b[a]}" placeholder="0,00" inputmode="decimal" style="text-align:right"></td>
+        <td class="arrowcol"><button type="button" class="arrow" data-copy="${i}" ${b[a] > 0 ? '' : 'disabled'} title="Riporta ${n2(b[a])}" aria-label="Riporta ${n2(b[a])} in ${esc(a)}">←</button></td>
         <td><input readonly value="${eur(b[a])}" style="text-align:right" tabindex="-1"></td></tr>`).join('')}
       </tbody><tfoot>
-        <tr><td>${PRO}</td><td class="num" id="ctp">${eur(0)}</td><td class="num">${eur(b[PRO])}</td></tr>
-        <tr><td>Altri conti</td><td class="num" id="cta">${eur(0)}</td><td class="num">${eur(others(b))}</td></tr>
-        <tr class="grand"><td>Totale che si sta togliendo</td><td class="num" id="ct">${eur(0)}</td><td class="num">${eur(total(b))}</td></tr>
+        <tr><td>${PRO}</td><td class="num" id="ctp">${eur(0)}</td><td></td><td class="num">${eur(b[PRO])}</td></tr>
+        <tr><td>Altri conti</td><td class="num" id="cta">${eur(0)}</td><td></td><td class="num">${eur(others(b))}</td></tr>
+        <tr class="grand"><td>Totale che si sta togliendo</td><td class="num" id="ct">${eur(0)}</td><td></td><td class="num">${eur(total(b))}</td></tr>
       </tfoot></table>
       <div id="cmsg" class="msg err"></div>
       <button class="primary" style="margin-top:12px">Registra chiusura</button>
@@ -1116,10 +1158,14 @@ function vChiusura() {
   </div>`;
   const inputs = [...document.querySelectorAll('.w')];
   const tot = () => sum(inputs.map(i => parseFloat(i.value)));
-  inputs.forEach(i => i.oninput = () => {
+  const recalc = () => {
     const pro = round(parseFloat(inputs[0].value) || 0), t = tot();
     $('#ctp').textContent = eur(pro); $('#cta').textContent = eur(round(t - pro)); $('#ct').textContent = eur(t);
-  });
+  };
+  inputs.forEach(i => i.oninput = recalc);
+  // freccia: riporta nella casella l'importo in cassa di quel conto
+  $('#cf').querySelectorAll('[data-copy]').forEach(btn => btn.onclick = () => { const i = +btn.dataset.copy; inputs[i].value = b[FUNDS[i]] > 0 ? b[FUNDS[i]] : ''; recalc(); });
+  $('#copyAll').onclick = () => { inputs.forEach((inp, i) => { inp.value = b[FUNDS[i]] > 0 ? b[FUNDS[i]] : ''; }); recalc(); };
   $('#cf').onsubmit = ev => {
     ev.preventDefault();
     const msg = $('#cmsg'); msg.className = 'msg err';

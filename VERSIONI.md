@@ -3,6 +3,13 @@
 Il numero di versione è visibile nella pagina di accesso e in fondo al menu.
 Ogni modifica fa salire la versione di un decimo (1.1, 1.2 … 1.9, poi 2.0).
 
+## 4.7 – 31/12/2026
+- La sezione si chiama ora **Chiusura Cassa**. Tra la casella da compilare e l'importo in cassa c'è una
+  **freccia ←**: toccandola l'importo viene riportato nella casella; la freccia in alto li riporta tutti.
+- **Membri e quote**: pulsante **Togli** per chi non rinnova (data, motivo facoltativo, anche il coniuge se si vuole)
+  e nuovo **Storico membri tolti** con il pulsante **Reinserisci**. Le quote pagate negli anni passati restano.
+  Il tesoriere può togliere e reinserire; rinominare e collegare i coniugi resta all'amministratore.
+
 ## 4.6 – 22/11/2026
 - **Marito e moglie**: nella registrazione, toccando un Gedeone si seleziona anche la moglie (e viceversa), se non ha già
   pagato. Per togliere, ognuno si toglie a mano. Le coppie si riconoscono dal cognome del marito in fondo al nome
