@@ -3,6 +3,10 @@
 Il numero di versione è visibile nella pagina di accesso e in fondo al menu.
 Ogni modifica fa salire la versione di un decimo (1.1, 1.2 … 1.9, poi 2.0).
 
+## 4.8 – 31/12/2026
+- Togliere e reinserire i membri è riservato all'**amministratore** (anche sul server). Il tesoriere vede lo
+  storico dei membri tolti ma non può modificarlo; può sempre aggiungere membri nuovi.
+
 ## 4.7 – 31/12/2026
 - La sezione si chiama ora **Chiusura Cassa**. Tra la casella da compilare e l'importo in cassa c'è una
   **freccia ←**: toccandola l'importo viene riportato nella casella; la freccia in alto li riporta tutti.

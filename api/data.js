@@ -26,9 +26,8 @@ module.exports = async (req, res) => {
     if (body.version !== curVersion) return res.status(409).json({ error: 'Dati cambiati da un altro dispositivo', version: curVersion, regs: cur ? cur.regs : [], closings: cur ? cur.closings : [], seq: cur ? cur.seq : 1, members: cur ? cur.members || [] : [], quote: cur ? cur.quote || null : null });
     const members = Array.isArray(body.members) ? body.members : (cur && cur.members) || [];
     const quote = body.quote && typeof body.quote === 'object' ? body.quote : (cur && cur.quote) || null;
-    // il tesoriere può aggiungere membri e toglierli/reinserirli (stato attivo e storico); nome, tipo e coniuge solo l'amministratore
-    const memberCore = m => ({ id: m.id, name: m.name, type: m.type, spouseId: m.spouseId });
-    if (who.role !== 'admin' && cur && !(onlyAdditions(cur.regs, body.regs) && onlyAdditions(cur.closings, body.closings) && onlyAdditions((cur.members || []).map(memberCore), members.map(memberCore))))
+    // il tesoriere può solo aggiungere membri; togliere, reinserire, rinominare e collegare i coniugi solo l'amministratore
+    if (who.role !== 'admin' && cur && !(onlyAdditions(cur.regs, body.regs) && onlyAdditions(cur.closings, body.closings) && onlyAdditions(cur.members || [], members)))
       return res.status(403).json({ error: 'Solo l’amministratore può modificare o eliminare registrazioni o membri esistenti.' });
     if (who.role !== 'admin' && cur && cur.quote && !same(cur.quote, quote))
       return res.status(403).json({ error: 'Solo l’amministratore può cambiare l’importo delle quote.' });

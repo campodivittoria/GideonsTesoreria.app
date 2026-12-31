@@ -196,7 +196,7 @@
 
 <script>
 // NOTA: app interamente lato browser; i dati sono salvati in localStorage di questo dispositivo.
-const VERSION = '4.7'; // aggiornare a ogni modifica (vedi VERSIONI.md)
+const VERSION = '4.8'; // aggiornare a ogni modifica (vedi VERSIONI.md)
 document.querySelectorAll('.version').forEach(el => el.textContent = 'Versione ' + VERSION);
 
 /* Controllo aggiornamenti: rilegge index.html dal server (aggiornando la copia in cache)
@@ -719,6 +719,7 @@ function formRegistrazione(existing) {
     const t = a.dataset.add, inp = $('#new' + t), name = parseMemberName(inp.value).name;
     if (!name) return inp.focus();
     const dup = [...db.members, ...pending].find(m => m.type === t && m.name.toLowerCase() === name.toLowerCase());
+    if (dup && dup.inactive && session.role !== 'admin') { alert(`${dup.name} è stato tolto dall’elenco: solo l’amministratore può reinserirlo.`); return; }
     if (dup && dup.inactive) { db.members = db.members.map(x => x.id === dup.id ? { ...x, inactive: undefined, removedAt: undefined, history: [...(x.history || []), { action: 'reinserito', date: today(), by: session.name }] } : x); sel[t].add(dup.id); }
     else if (dup) sel[t].add(dup.id); else { const m = { id: db.seq++, name, type: t }; pending.push(m); sel[t].add(m.id); }
     inp.value = ''; drawChips(t); refresh();
@@ -968,7 +969,7 @@ function vMembri() {
       <p class="muted">${act.length} attiv${t === 'G' ? (act.length === 1 ? 'o' : 'i') : (act.length === 1 ? 'a' : 'e')} · hanno pagato la quota ${f.label}: <b>${np}</b> su ${act.length} (${eur(np * db.quote[t])})</p>
       ${list.length ? `<table><tbody>${list.map(m => `<tr><td>${esc(m.name)}${spouseOf(m) ? `<br><small class="muted">♥ ${esc(spouseOf(m).name)}</small>` : ''}</td>
         <td class="num">${paid.has(m.id) ? '<span class="badge">✓ pagato</span>' : '<span class="muted">da pagare</span>'}</td>
-        <td class="num" style="white-space:nowrap"><button class="small" data-rm="${m.id}" title="Togli dall’elenco">Togli</button>${admin ? ` <button class="small" data-edm="${m.id}" title="Modifica">✎</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nessuno in elenco.</p>'}
+        ${admin ? `<td class="num" style="white-space:nowrap"><button class="small" data-rm="${m.id}" title="Togli dall’elenco">Togli</button> <button class="small" data-edm="${m.id}" title="Modifica">✎</button></td>` : ''}</tr>`).join('')}</tbody></table>` : '<p class="muted">Nessuno in elenco.</p>'}
       <div class="addm" style="margin-top:12px"><input id="mn${t}" placeholder="Nome e cognome" maxlength="60"><button class="small" data-madd="${t}">＋ Aggiungi ${TYPE_ONE[t].toLowerCase()}</button></div>
       <div class="msg err" id="mm${t}"></div>
     </div>`;
@@ -977,10 +978,10 @@ function vMembri() {
   const removed = db.members.filter(m => m.inactive).sort((x, y) => (y.removedAt || '').localeCompare(x.removedAt || '') || x.name.localeCompare(y.name, 'it'));
   const histLine = h => `${fdate(h.date)} · ${h.action === 'tolto' ? 'tolto' : 'reinserito'}${h.note ? ` – ${esc(h.note)}` : ''}${h.by ? ` <span class="muted">(${esc(h.by)})</span>` : ''}`;
   const storico = `<div class="card"><h2>Storico membri tolti</h2>
-    <p class="muted">Chi non rinnova viene tolto dall’elenco ma resta qui, con le quote pagate negli anni passati. Con “Reinserisci” torna tra i membri attivi.</p>
+    <p class="muted">Chi non rinnova viene tolto dall’elenco ma resta qui, con le quote pagate negli anni passati.${admin ? ' Con “Reinserisci” torna tra i membri attivi.' : ' Solo l’amministratore può togliere o reinserire un membro.'}</p>
     ${removed.length ? `<table><tbody>${removed.map(m => `<tr><td>${esc(m.name)} <small class="muted">· ${TYPE_ONE[m.type]}</small>
         <br><small class="muted">${(m.history || []).slice(-3).map(histLine).join('<br>') || (m.removedAt ? `tolto il ${fdate(m.removedAt)}` : 'tolto')}</small></td>
-        <td class="num"><button class="small" data-back="${m.id}">↩ Reinserisci</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nessun membro tolto.</p>'}
+        ${admin ? `<td class="num"><button class="small" data-back="${m.id}">↩ Reinserisci</button></td>` : ''}</tr>`).join('')}</tbody></table>` : '<p class="muted">Nessun membro tolto.</p>'}
   </div>`;
   $('#view').innerHTML = `${quoteAlert().replace(/<p style="margin:8px 0 0"><button class="small" id="toMembri">.*?<\/p>/s, '')}${block('G')}${block('A')}${storico}
     <div class="card"><h2>Importa elenco</h2>
@@ -995,6 +996,7 @@ function vMembri() {
     const t = b.dataset.madd, name = parseMemberName($('#mn' + t).value).name;
     if (!name) return $('#mn' + t).focus();
     const ex = db.members.find(m => m.type === t && m.name.toLowerCase() === name.toLowerCase());
+    if (ex && ex.inactive && !admin) return $('#mm' + t).textContent = `${ex.name} è nello storico dei membri tolti: solo l’amministratore può reinserirlo.`;
     if (ex && ex.inactive) { if (confirm(`${ex.name} è nello storico dei membri tolti. Reinserirlo?`)) { setMember(ex.id, { inactive: undefined, removedAt: undefined }, { action: 'reinserito', date: today() }); save(); vMembri(); } return; }
     if (ex) return $('#mm' + t).textContent = `${name} è già in elenco.`;
     db.members.push({ id: db.seq++, name, type: t }); save(); vMembri();
