@@ -138,7 +138,12 @@
   .arrowcol { width:36px; text-align:center; padding-left:2px; padding-right:2px; }
   button.arrow { width:32px; height:32px; border-radius:50%; border:1px solid var(--brand); background:#eef3fa; color:var(--brand); font-size:1.05rem; font-weight:700; cursor:pointer; line-height:1; padding:0; }
   button.arrow:hover { background:var(--brand); color:#fff; } button.arrow:disabled { opacity:.3; cursor:default; background:#fff; color:var(--muted); border-color:var(--line); }
-  .cltab td, .cltab th { padding-left:4px; padding-right:4px; } .cltab input { min-width:0; }
+  .cltab { table-layout:fixed; width:100%; }
+  .cltab td, .cltab th { padding-left:3px; padding-right:3px; overflow-wrap:anywhere; } .cltab th { font-size:.8rem; }
+  .cltab input { min-width:0; width:100%; padding:8px 6px; font-size:.95rem; }
+  .cltab tfoot td { font-size:.85rem; }
+  #cd { min-width:0; max-width:100%; }
+  table.prevcl { table-layout:fixed; width:100%; } table.prevcl td, table.prevcl th { font-size:.8rem; padding:6px 3px; overflow-wrap:anywhere; } table.prevcl td.num { white-space:nowrap; }
   #login { max-width:360px; margin:12vh auto; }
   #updBar { position:fixed; left:12px; right:12px; bottom:12px; z-index:30; background:var(--ok); color:#fff; padding:12px 14px; border-radius:10px; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 4px 14px rgba(0,0,0,.25); font-size:.95rem; }
   #toast { position:fixed; left:50%; bottom:70px; transform:translateX(-50%) translateY(20px); background:#1d2733; color:#fff; padding:10px 16px; border-radius:8px; font-size:.9rem; opacity:0; pointer-events:none; transition:all .25s; z-index:40; max-width:90vw; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.25); }
@@ -196,7 +201,7 @@
 
 <script>
 // NOTA: app interamente lato browser; i dati sono salvati in localStorage di questo dispositivo.
-const VERSION = '4.8'; // aggiornare a ogni modifica (vedi VERSIONI.md)
+const VERSION = '4.9'; // aggiornare a ogni modifica (vedi VERSIONI.md)
 document.querySelectorAll('.version').forEach(el => el.textContent = 'Versione ' + VERSION);
 
 /* Controllo aggiornamenti: rilegge index.html dal server (aggiornando la copia in cache)
@@ -1139,14 +1144,14 @@ function vChiusura() {
         <div><label>Data del bonifico</label><input type="date" id="cd" value="${today()}" required></div>
         <div><label>Nome di chi ha fatto il bonifico</label><input id="cn" required></div>
         <div><label>Istituto di credito</label><input id="cb" required></div>
-        <div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:.95rem;cursor:pointer"><input type="checkbox" id="cy" checked style="width:18px;height:18px;margin:0">Questo bonifico chiude l’anno fiscale (chiusura annua)</label></div>
+        <div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:.95rem;cursor:pointer"><input type="checkbox" id="cy" style="width:18px;height:18px;margin:0">Questo bonifico chiude l’anno fiscale (chiusura annua)</label></div>
       </div>
-      <p class="muted" style="margin:14px 0 0">Tocca la freccia <b>←</b> per riportare nella casella l’importo che c’è in cassa; quella in alto li riporta tutti.</p>
-      <table class="cltab" style="margin-top:8px"><thead><tr><th>Conto</th><th class="num">Somma da togliere (€)</th><th class="arrowcol"><button type="button" class="arrow" id="copyAll" title="Riporta tutti gli importi in cassa" aria-label="Riporta tutti gli importi in cassa">←</button></th><th class="num">In cassa</th></tr></thead><tbody>
+      <p class="muted" style="margin:14px 0 0">Tocca la freccia <b>←</b> per riportare nella casella l’importo che c’è in cassa.</p>
+      <table class="cltab" style="margin-top:8px"><colgroup><col style="width:32%"><col style="width:27%"><col style="width:13%"><col style="width:28%"></colgroup><thead><tr><th>Conto</th><th class="num">Da togliere (€)</th><th class="arrowcol"></th><th class="num">In cassa</th></tr></thead><tbody>
       ${FUNDS.map((a, i) => `<tr><td>${esc(a)}</td>
         <td><input type="number" class="w" data-i="${i}" min="0" step="0.01" max="${b[a]}" placeholder="0,00" inputmode="decimal" style="text-align:right"></td>
         <td class="arrowcol"><button type="button" class="arrow" data-copy="${i}" ${b[a] > 0 ? '' : 'disabled'} title="Riporta ${n2(b[a])}" aria-label="Riporta ${n2(b[a])} in ${esc(a)}">←</button></td>
-        <td><input readonly value="${eur(b[a])}" style="text-align:right" tabindex="-1"></td></tr>`).join('')}
+        <td><input readonly value="${n2(b[a])}" style="text-align:right" tabindex="-1" aria-label="In cassa ${esc(a)}"></td></tr>`).join('')}
       </tbody><tfoot>
         <tr><td>${PRO}</td><td class="num" id="ctp">${eur(0)}</td><td></td><td class="num">${eur(b[PRO])}</td></tr>
         <tr><td>Altri conti</td><td class="num" id="cta">${eur(0)}</td><td></td><td class="num">${eur(others(b))}</td></tr>
@@ -1155,7 +1160,7 @@ function vChiusura() {
       <div id="cmsg" class="msg err"></div>
       <button class="primary" style="margin-top:12px">Registra chiusura</button>
     </form>
-    ${db.closings.length ? `<h2 style="margin-top:24px">Chiusure precedenti</h2><table><thead><tr><th>Data bonifico</th><th>Eseguito da</th><th>Istituto</th><th class="num">Totale</th></tr></thead><tbody>
+    ${db.closings.length ? `<h2 style="margin-top:24px">Chiusure precedenti</h2><table class="prevcl"><colgroup><col style="width:24%"><col style="width:26%"><col style="width:28%"><col style="width:22%"></colgroup><thead><tr><th>Data</th><th>Eseguito da</th><th>Istituto</th><th class="num">Totale</th></tr></thead><tbody>
     ${[...db.closings].reverse().map(c => `<tr><td>${fdate(c.date)}</td><td>${esc(c.by)}</td><td>${esc(c.bank)}</td><td class="num">${eur(c.total)}</td></tr>`).join('')}</tbody></table>` : ''}
   </div>`;
   const inputs = [...document.querySelectorAll('.w')];
@@ -1167,7 +1172,6 @@ function vChiusura() {
   inputs.forEach(i => i.oninput = recalc);
   // freccia: riporta nella casella l'importo in cassa di quel conto
   $('#cf').querySelectorAll('[data-copy]').forEach(btn => btn.onclick = () => { const i = +btn.dataset.copy; inputs[i].value = b[FUNDS[i]] > 0 ? b[FUNDS[i]] : ''; recalc(); });
-  $('#copyAll').onclick = () => { inputs.forEach((inp, i) => { inp.value = b[FUNDS[i]] > 0 ? b[FUNDS[i]] : ''; }); recalc(); };
   $('#cf').onsubmit = ev => {
     ev.preventDefault();
     const msg = $('#cmsg'); msg.className = 'msg err';

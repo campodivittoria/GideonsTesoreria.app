@@ -3,6 +3,10 @@
 Il numero di versione è visibile nella pagina di accesso e in fondo al menu.
 Ogni modifica fa salire la versione di un decimo (1.1, 1.2 … 1.9, poi 2.0).
 
+## 4.9 – 31/12/2026
+- Chiusura Cassa: tolta la freccia nell'intestazione (restano quelle su ogni riga); la casella "Questo bonifico
+  chiude l'anno fiscale" parte non spuntata; tabelle più strette (anche le Chiusure precedenti), la pagina non esce più dallo schermo del telefono.
+
 ## 4.8 – 31/12/2026
 - Togliere e reinserire i membri è riservato all'**amministratore** (anche sul server). Il tesoriere vede lo
   storico dei membri tolti ma non può modificarlo; può sempre aggiungere membri nuovi.
